@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "split", "source_url", "requirements"],
+  "properties": {
+    "id": {"type": "string"},
+    "split": {"enum": ["development", "held_out"]},
+    "source_url": {"type": "string"},
+    "template_group": {"type": "string", "description": "Near-identical postings share a group and a split."},
+    "requirements": {"type": "array", "items": {
+      "type": "object",
+      "required": ["category", "priority", "value", "evidence", "start", "end"],
+      "properties": {
+        "category": {"enum": ["GRADUATION","DEGREE","FIELD","GPA","CITIZENSHIP","SPONSORSHIP","CPT","SKILL"]},
+        "priority": {"enum": ["REQUIRED","PREFERRED"]},
+        "value": {},
+        "evidence": {"type": "string", "minLength": 1},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1}
+      }}}
+  }
+}
