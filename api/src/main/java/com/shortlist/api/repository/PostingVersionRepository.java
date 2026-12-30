@@ -10,4 +10,5 @@ public interface PostingVersionRepository extends JpaRepository<PostingVersion, 
     Optional<PostingVersion> findByPostingIdAndNormalizedTextHash(UUID postingId, String hash);
     List<PostingVersion> findByPostingIdOrderByVersionNoAsc(UUID postingId);
     Optional<PostingVersion> findFirstByPostingIdOrderByVersionNoDesc(UUID postingId);
+    List<PostingVersion> findByPostingIdIn(java.util.Collection<UUID> postingIds);
 }

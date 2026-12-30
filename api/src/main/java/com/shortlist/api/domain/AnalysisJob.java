@@ -39,7 +39,22 @@ public class AnalysisJob {
         this.nextAttemptAt = Instant.now(); this.createdAt = Instant.now();
         this.idempotencyKey = idempotencyKey;
     }
+    /** A correction re-evaluation: same posting version and snapshot as the
+     *  parent analysis, new revision written by the worker. */
+    public static AnalysisJob reevaluate(UUID id, UUID postingVersionId, UUID profileSnapshotId,
+                                         UUID parentAnalysisId, UUID correctionId,
+                                         String extractorVersion, String ruleVersion,
+                                         String idempotencyKey) {
+        AnalysisJob job = new AnalysisJob(id, postingVersionId, profileSnapshotId,
+            extractorVersion, ruleVersion, idempotencyKey);
+        job.kind = "REEVALUATE";
+        job.parentAnalysisId = parentAnalysisId;
+        job.correctionId = correctionId;
+        return job;
+    }
     public UUID getId() { return id; }
+    public UUID getParentAnalysisId() { return parentAnalysisId; }
+    public UUID getCorrectionId() { return correctionId; }
     public String getKind() { return kind; }
     public UUID getPostingVersionId() { return postingVersionId; }
     public UUID getProfileSnapshotId() { return profileSnapshotId; }

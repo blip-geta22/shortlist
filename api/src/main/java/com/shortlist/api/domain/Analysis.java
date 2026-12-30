@@ -21,6 +21,11 @@ public class Analysis {
 
     protected Analysis() {}
     public UUID getId() { return id; }
+    public UUID getPostingVersionId() { return postingVersionId; }
+    public UUID getProfileSnapshotId() { return profileSnapshotId; }
+    public UUID getParentAnalysisId() { return parentAnalysisId; }
+    public String getExtractorVersion() { return extractorVersion; }
+    public String getRuleVersion() { return ruleVersion; }
     public UUID getJobId() { return jobId; }
     public int getRevisionNo() { return revisionNo; }
     public String getEligibilityResult() { return eligibilityResult; }

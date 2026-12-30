@@ -176,6 +176,36 @@ def fail(conn, job: ClaimedJob, error_code: str) -> str:
     return "FAILED" if exhausted else "QUEUED"
 
 
+def _load_corrected_requirements(conn, job: ClaimedJob) -> list[Requirement]:
+    """REEVALUATE: copy the parent revision's requirements forward with the
+    user's corrected value applied to the one corrected requirement. The
+    parent revision itself is never modified. Evidence spans are unchanged,
+    so a corrected value still has to survive evidence verification."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT requirement_id, corrected_value_json FROM corrections WHERE id = %s",
+            (job.correction_id,))
+        corrected_requirement_id, corrected_value = cur.fetchone()
+        cur.execute(
+            "SELECT id, category, normalized_value_json, priority, evidence_text, "
+            "start_offset, end_offset FROM requirements WHERE analysis_id = %s "
+            "ORDER BY start_offset, category",
+            (job.parent_analysis_id,))
+        rows = cur.fetchall()
+    if isinstance(corrected_value, str):
+        corrected_value = json.loads(corrected_value)
+    requirements = []
+    for rid, category, value, priority, evidence, start, end in rows:
+        if isinstance(value, str):
+            value = json.loads(value)
+        if rid == corrected_requirement_id:
+            value = corrected_value
+        requirements.append(Requirement(
+            category=category, priority=priority, value=value,
+            evidence=evidence, start=start, end=end))
+    return requirements
+
+
 def process_one(conn) -> str:
     """Claim and process one job. Returns the outcome for logging by ID only."""
     job = claim_next(conn)
@@ -184,7 +214,10 @@ def process_one(conn) -> str:
     try:
         source_text, profile = _load_inputs(conn, job)
         source = normalize(source_text)
-        requirements = extract(source)
+        if job.kind == "REEVALUATE":
+            requirements = _load_corrected_requirements(conn, job)
+        else:
+            requirements = extract(source)
         result = evaluate(profile, requirements, source)
         return "SUCCEEDED" if complete(conn, job, requirements, result) else "LEASE_LOST"
     except Exception as exc:  # log the class only, never source text or profile
