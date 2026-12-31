@@ -44,6 +44,7 @@ export default function App() {
   const [selectedReq, setSelectedReq] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
   const refresh = useCallback(async (c: Credentials) => {
@@ -54,6 +55,7 @@ export default function App() {
 
   async function signIn(register: boolean) {
     setAuthError("");
+    setLoading(true);
     try {
       if (register) await api.register(email, password);
       const c = { email, password };
@@ -61,7 +63,7 @@ export default function App() {
       setCreds(c);
     } catch (e) {
       setAuthError(e instanceof Error ? e.message : "Sign-in failed.");
-    }
+    } finally { setLoading(false); }
   }
 
   async function saveProfile(form: FormData) {
@@ -151,11 +153,17 @@ export default function App() {
           </label>
           {authError && <p role="alert" className="error">{authError}</p>}
           <div className="row">
-            <button type="submit">Sign in</button>
-            <button type="button" className="secondary" onClick={() => void signIn(true)}>
+            <button type="submit" disabled={loading}>
+              {loading ? "Signing in…" : "Sign in"}
+            </button>
+            <button type="button" className="secondary" disabled={loading}
+              onClick={() => void signIn(true)}>
               Create account
             </button>
           </div>
+          <p className="muted">Running the seeded local demo? Sign in with
+            demo@shortlist.example and the demo password from the README.
+            That account and its postings are synthetic.</p>
         </form>
       </main>
     );
@@ -174,6 +182,14 @@ export default function App() {
         <span className="muted">{creds.email}</span>
       </header>
 
+      {!dashboard && (
+        <p className="notice" role="status">Loading your dashboard…</p>
+      )}
+      {dashboard && dashboard.postingCount === 0 && (
+        <p className="notice">No postings yet. Create your profile below, then
+          paste a posting to get your first evidence-backed check. Anything a
+          posting does not state will show as unknown, never as a pass.</p>
+      )}
       {dashboard && (
         <section aria-label="Dashboard" className="stats">
           <div><strong>{dashboard.postingCount}</strong><span>postings</span></div>
@@ -251,7 +267,19 @@ export default function App() {
             </span>
           )}
         </form>
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && (
+          <p role="alert" className="error">{error}{" "}
+            <button type="button" className="secondary"
+              onClick={() => { setError(""); void refresh(creds).catch(
+                (e) => setError(e instanceof Error ? e.message : "Refresh failed.")); }}>
+              Retry
+            </button>
+          </p>
+        )}
+        {!analysis && !busy && (
+          <p className="muted">No analysis result yet. Results appear here with
+            the exact posting text behind every verdict.</p>
+        )}
       </section>
 
       {analysis && (
@@ -316,9 +344,13 @@ export default function App() {
         </section>
       )}
 
-      {postings.length > 0 && (
+      {(
         <section aria-label="Your postings">
           <h2>Your postings</h2>
+          {postings.length === 0 && (
+            <p className="muted">Nothing saved yet. Postings you analyze will
+              appear here with a tracker stage you control.</p>
+          )}
           <ul className="postings">
             {postings.map((p) => (
               <li key={p.id} className="row spread">

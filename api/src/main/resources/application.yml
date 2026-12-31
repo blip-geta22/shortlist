@@ -24,3 +24,9 @@ management:
 server:
   error:
     include-message: never
+
+# Synthetic demo account seeding. Off unless explicitly enabled;
+# Docker Compose enables it for the local demo.
+shortlist:
+  demo:
+    seed: ${SHORTLIST_DEMO_SEED:false}

@@ -20,11 +20,22 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shortlist
       SPRING_DATASOURCE_USERNAME: shortlist
+      SHORTLIST_DEMO_SEED: "true"
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-shortlist}
     ports:
       - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+  worker:
+    build:
+      context: ./worker
+    environment:
+      DATABASE_URL: postgresql://shortlist:${POSTGRES_PASSWORD:-shortlist}@db:5432/shortlist
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
 volumes:
   shortlist-db:

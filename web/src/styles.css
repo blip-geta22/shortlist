@@ -40,3 +40,5 @@ section { margin-top: 2rem; }
 .source mark.selected { background: #ffb84d; }
 .postings { list-style: none; padding: 0; }
 .postings li { padding: 0.4rem 0; border-bottom: 1px solid #8884; }
+
+.notice { border: 1px solid #8888; border-radius: 8px; padding: 0.75rem 1rem; }
